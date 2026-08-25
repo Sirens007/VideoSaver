@@ -1,0 +1,163 @@
+name: Package and release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without the leading v (for example: 1.0.0)"
+        required: true
+        default: "1.0.0"
+        type: string
+      publish_release:
+        description: "Create or update the matching GitHub Release"
+        required: true
+        default: false
+        type: boolean
+      ffmpeg_source_reviewed:
+        description: "I verified the FFmpeg redistribution materials and obligations"
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Build portable ZIP
+    runs-on: windows-2022
+    timeout-minutes: 60
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve release version
+        shell: pwsh
+        env:
+          MANUAL_VERSION: ${{ inputs.version }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $env:MANUAL_VERSION.Trim()
+
+          if ($version -notmatch '^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$') {
+            throw "Invalid release version: $version"
+          }
+
+          "RELEASE_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "PACKAGE_BASENAME=VideoSaver-v$version-win-x64" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Guard public redistribution
+        shell: pwsh
+        env:
+          PUBLISH_RELEASE: ${{ inputs.publish_release }}
+          FFMPEG_SOURCE_REVIEWED: ${{ inputs.ffmpeg_source_reviewed }}
+        run: |
+          if ($env:PUBLISH_RELEASE -eq 'true' -and $env:FFMPEG_SOURCE_REVIEWED -ne 'true') {
+            throw "Public release blocked: confirm the FFmpeg source and redistribution review first."
+          }
+
+      - name: Restore dependency archive cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}\videosaver-dependencies
+          key: videosaver-dependencies-node-24.6.0-ffmpeg-9.0.1-v1
+
+      - name: Restore corresponding-source cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}\videosaver-release-sources
+          key: videosaver-sources-ffmpeg-bf1b838f2a-gyan-46465995-v1
+
+      - name: Prepare locked dependencies
+        shell: pwsh
+        run: >-
+          ./scripts/prepare-dependencies.ps1
+          -CacheDirectory (Join-Path $env:RUNNER_TEMP 'videosaver-dependencies')
+
+      - name: Test, build, and package
+        shell: pwsh
+        run: ./pack.ps1 -Version $env:RELEASE_VERSION
+
+      # Publish the identified FFmpeg source commit, Gyan release metadata,
+      # build configuration, checksums, and notices beside the binary.
+      - name: Prepare FFmpeg source and build materials
+        shell: pwsh
+        run: >-
+          ./scripts/prepare-release-sources.ps1
+          -OutputDirectory ./release/source-materials
+          -CacheDirectory (Join-Path $env:RUNNER_TEMP 'videosaver-release-sources')
+
+      - name: Verify packaged checksum
+        shell: pwsh
+        run: |
+          $archive = Join-Path 'release' "$env:PACKAGE_BASENAME.zip"
+          $checksumFile = "$archive.sha256"
+          if (-not (Test-Path -LiteralPath $archive -PathType Leaf)) {
+            throw "Missing release archive: $archive"
+          }
+          if (-not (Test-Path -LiteralPath $checksumFile -PathType Leaf)) {
+            throw "Missing checksum file: $checksumFile"
+          }
+
+          $expected = ((Get-Content -LiteralPath $checksumFile -Raw).Trim() -split '\s+')[0].ToLowerInvariant()
+          $actual = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) {
+            throw "Release archive checksum mismatch. Expected $expected, got $actual"
+          }
+
+      - name: Upload workflow artifact
+        if: ${{ inputs.ffmpeg_source_reviewed }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PACKAGE_BASENAME }}
+          path: |
+            release/${{ env.PACKAGE_BASENAME }}.zip
+            release/${{ env.PACKAGE_BASENAME }}.zip.sha256
+            release/source-materials/*
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.publish_release && inputs.ffmpeg_source_reviewed }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = "v$env:RELEASE_VERSION"
+          $archive = Join-Path 'release' "$env:PACKAGE_BASENAME.zip"
+          $checksumFile = "$archive.sha256"
+          $sourceAssets = @(Get-ChildItem -LiteralPath 'release/source-materials' -File | ForEach-Object {
+            $_.FullName
+          })
+          $releaseAssets = @($archive, $checksumFile) + $sourceAssets
+
+          $oldNativePreference = $PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference = $false
+          & gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          $releaseExists = $LASTEXITCODE -eq 0
+          $PSNativeCommandUseErrorActionPreference = $oldNativePreference
+
+          if ($releaseExists) {
+            & gh release upload $tag @releaseAssets `
+              --clobber `
+              --repo $env:GITHUB_REPOSITORY
+          }
+          else {
+            & gh release create $tag @releaseAssets `
+              --title "VideoSaver $tag" `
+              --generate-notes `
+              --target $env:GITHUB_SHA `
+              --repo $env:GITHUB_REPOSITORY
+          }
+          if ($LASTEXITCODE -ne 0) {
+            throw "GitHub Release publishing failed with exit code $LASTEXITCODE"
+          }

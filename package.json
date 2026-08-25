@@ -1,0 +1,17 @@
+{
+  "name": "videosaver-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A portable Windows GUI for saving authorized HLS VOD streams as MP4 files.",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=24.6.0"
+  },
+  "scripts": {
+    "check": "node --check worker/downloader.js",
+    "smoke": "node worker/downloader.js smoke",
+    "test": "node tests/CoreSmokeTests.js",
+    "verify": "npm run check && npm run smoke && npm test"
+  }
+}

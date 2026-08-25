@@ -1,0 +1,70 @@
+name: 缺陷报告
+description: 报告可复现的 VideoSaver 故障
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。不要提交私人网址、Cookie、令牌、账号信息或未经授权的视频。安全漏洞请按 SECURITY.md 私下报告。
+  - type: input
+    id: version
+    attributes:
+      label: VideoSaver 版本
+      description: 请填写 Release 版本号或提交哈希。
+      placeholder: 例如 v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows 版本
+      placeholder: 例如 Windows 11 24H2 x64
+    validations:
+      required: true
+  - type: dropdown
+    id: input_type
+    attributes:
+      label: 输入类型
+      options:
+        - 已适配的 FreeOK 播放页
+        - 直接 HTTPS m3u8
+        - 其他或不确定
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 说明发生了什么，以及你原本期待什么。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开……
+        2. 输入……
+        3. 点击……
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: 错误信息或日志
+      description: 粘贴前请删除网址签名、令牌、Cookie、用户名、私人路径等敏感信息。
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交确认
+      options:
+        - label: 我使用的是自有、公有领域或已获明确授权的测试内容。
+          required: true
+        - label: 我确认报告中不含凭据、私人媒体或可利用漏洞细节。
+          required: true
+        - label: 我已阅读 README 中的支持范围与限制。
+          required: true
+

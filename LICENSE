@@ -1,0 +1,37 @@
+VideoSaver Source-Available License
+
+Copyright (c) 2026 VideoSaver Authors.
+All rights reserved.
+
+Permission is granted to download, install, and run an unmodified official
+binary release of VideoSaver for lawful personal, non-commercial use. This
+limited permission does not include redistribution, modification, sublicensing,
+sale, hosting as a service, or use of the VideoSaver name or logo in another
+product.
+
+Permission is also granted to clone the source repository, build and run it
+locally, and make private modifications solely for evaluation, security review,
+testing, or preparing a contribution to this project. This permission does not
+allow publication or distribution of the source, modified source, or resulting
+binaries outside the contribution process described in CONTRIBUTING.md.
+
+The source code and project assets in this repository are made publicly
+viewable under only the limited permissions stated above. Public availability
+does not otherwise grant permission to use, copy, modify, merge, publish,
+distribute, sublicense, sell, or create derivative works from any part of the
+project.
+
+No permission is granted except where required by applicable law or provided
+separately in a written authorization from the applicable copyright holder.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT. TO THE MAXIMUM EXTENT
+PERMITTED BY LAW, THE COPYRIGHT HOLDERS SHALL NOT BE LIABLE FOR ANY CLAIM,
+DAMAGES, OR OTHER LIABILITY ARISING FROM, OUT OF, OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OF THE SOFTWARE.
+
+This license applies only to the original VideoSaver software and project
+assets, including its source code and official binary releases. Third-party
+software and materials retain their own copyright and license terms. See
+THIRD_PARTY_NOTICES.md and the license files distributed with those components.

@@ -1,0 +1,26 @@
+* text=auto
+
+*.cs text eol=crlf
+*.ps1 text eol=crlf
+*.js text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+
+*.png binary
+*.ico binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.exe binary
+*.dll binary
+*.zip binary
+*.7z binary
+*.mp4 binary
+*.mkv binary
+
+/vendor/** linguist-vendored
+
