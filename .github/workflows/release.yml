@@ -64,13 +64,13 @@ jobs:
           }
 
       - name: Restore dependency archive cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}\videosaver-dependencies
           key: videosaver-dependencies-node-24.6.0-ffmpeg-9.0.1-v1
 
       - name: Restore corresponding-source cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ runner.temp }}\videosaver-release-sources
           key: videosaver-sources-ffmpeg-bf1b838f2a-gyan-46465995-v1
