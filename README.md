@@ -15,7 +15,6 @@ VideoSaver 提供一个原生 Windows 图形界面：粘贴受支持的网址、
 
 当前版本支持：
 
-- 使用当前已适配页面结构的 FreeOK 播放页，例如 `https://www.freeokk.pro/play/53750-3-1.html`；
 - 可直接访问的 HTTPS `.m3u8` 地址；
 - 经典 MPEG-TS 点播 HLS，且音视频位于同一媒体流中；
 - H.264 视频与 AAC 音频；
