@@ -114,7 +114,7 @@ jobs:
 
       - name: Upload workflow artifact
         if: ${{ inputs.ffmpeg_source_reviewed }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ env.PACKAGE_BASENAME }}
           path: |
